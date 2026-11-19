@@ -1,0 +1,12 @@
+{
+  "name": "hesias-helpdesk",
+  "version": "1.0.0",
+  "description": "Projet Hesias helpdesk",
+  "license": "ISC",
+  "author": "Thomas Pereira",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js"
+  }
+}
