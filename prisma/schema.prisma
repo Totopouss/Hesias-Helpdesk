@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  USER
+  TECH
+  ADMIN
+}
+
+enum Priority {
+  BASSE
+  NORMALE
+  HAUTE
+}
+
+enum Status {
+  OUVERT
+  EN_COURS
+  RESOLU
+  FERME
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+
+  // Relations inverses : elles n'existent pas en base, Prisma les déduit des clés étrangères
+  ticketsCrees    Ticket[]  @relation("TicketsCrees")
+  ticketsAssignes Ticket[]  @relation("TicketsAssignes")
+  commentaires    Comment[]
+}
+
+model Ticket {
+  id          Int      @id @default(autoincrement())
+  titre       String
+  description String
+  priority    Priority @default(NORMALE)
+  status      Status   @default(OUVERT)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Auteur obligatoire : si son compte est supprimé, ses tickets le sont aussi
+  auteurId Int
+  auteur   User @relation("TicketsCrees", fields: [auteurId], references: [id], onDelete: Cascade)
+
+  // Technicien facultatif (le "?") : si son compte est supprimé, le ticket redevient non assigné
+  technicienId Int?
+  technicien   User? @relation("TicketsAssignes", fields: [technicienId], references: [id], onDelete: SetNull)
+
+  commentaires Comment[]
+
+  @@index([status])
+  @@index([auteurId])
+  @@index([technicienId])
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  texte     String
+  createdAt DateTime @default(now())
+
+  auteurId Int
+  auteur   User @relation(fields: [auteurId], references: [id], onDelete: Cascade)
+
+  ticketId Int
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+}
