@@ -33,7 +33,7 @@ model User {
   role         Role     @default(USER)
   createdAt    DateTime @default(now())
 
-  // Relations inverses : elles n'existent pas en base, Prisma les déduit des clés étrangères
+
   ticketsCrees    Ticket[]  @relation("TicketsCrees")
   ticketsAssignes Ticket[]  @relation("TicketsAssignes")
   commentaires    Comment[]
@@ -48,11 +48,9 @@ model Ticket {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  // Auteur obligatoire : si son compte est supprimé, ses tickets le sont aussi
   auteurId Int
   auteur   User @relation("TicketsCrees", fields: [auteurId], references: [id], onDelete: Cascade)
 
-  // Technicien facultatif (le "?") : si son compte est supprimé, le ticket redevient non assigné
   technicienId Int?
   technicien   User? @relation("TicketsAssignes", fields: [technicienId], references: [id], onDelete: SetNull)
 
