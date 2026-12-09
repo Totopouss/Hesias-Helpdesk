@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion</title>
+</head>
+<body>
+<h1>Connexion</h1>
+
+<!-- Si le serveur envoie un message d'erreur, on l'affiche en rouge -->
+<% if (erreur) { %>
+<p style="color:red"><%= erreur %></p>
+<% } %>
+
+<form method="post" action="/login">
+    <p><input type="email" name="email" placeholder="Email" required></p>
+    <p><input type="password" name="password" placeholder="Mot de passe" required></p>
+    <button type="submit">Se connecter</button>
+</form>
+</body>
+</html>
