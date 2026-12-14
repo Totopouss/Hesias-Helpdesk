@@ -17,6 +17,42 @@
     <li>Mis à jour le : <%= ticket.updatedAt.toLocaleString("fr-FR") %></li>
 </ul>
 
+<% const estTechnicien = user.role !== "USER"; %>
+<% const estMonTicket = ticket.technicienId === user.id || user.role === "ADMIN"; %>
+
+<% if (estTechnicien && ticket.status === "OUVERT") { %>
+<form method="post" action="/tickets/<%= ticket.id %>/prendre">
+    <button type="submit">Prendre en charge</button>
+</form>
+<% } %>
+
+<% if (user.role === "ADMIN" && ticket.status === "EN_COURS" && ticket.technicienId !== user.id) { %>
+<form method="post" action="/tickets/<%= ticket.id %>/prendre">
+    <button type="submit">Reprendre le ticket</button>
+</form>
+<% } %>
+
+<% if (estTechnicien && estMonTicket && ticket.status === "EN_COURS") { %>
+<form method="post" action="/tickets/<%= ticket.id %>/statut">
+    <input type="hidden" name="status" value="RESOLU">
+    <button type="submit">Marquer comme résolu</button>
+</form>
+<% } %>
+
+<% if (estTechnicien && estMonTicket && ticket.status === "RESOLU") { %>
+<form method="post" action="/tickets/<%= ticket.id %>/statut">
+    <input type="hidden" name="status" value="FERME">
+    <button type="submit">Fermer le ticket</button>
+</form>
+<% } %>
+
+<% if (ticket.status === "RESOLU" && ticket.auteurId === user.id) { %>
+<form method="post" action="/tickets/<%= ticket.id %>/statut">
+    <input type="hidden" name="status" value="OUVERT">
+    <button type="submit">Rouvrir le ticket</button>
+</form>
+<% } %>
+
 <h2>Description</h2>
 <p style="white-space: pre-wrap"><%= ticket.description %></p>
 

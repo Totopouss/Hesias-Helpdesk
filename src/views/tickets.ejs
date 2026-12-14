@@ -2,11 +2,11 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Mes tickets</title>
+    <title><%= user.role === "USER" ? "Mes tickets" : "Tous les tickets" %></title>
 </head>
 <body>
 <%- include("partials/nav") %>
-<h1>Mes tickets</h1>
+<h1><%= user.role === "USER" ? "Mes tickets" : "Tous les tickets" %></h1>
 
 <p>
     Filtrer :
@@ -27,6 +27,10 @@
 <table border="1" cellpadding="6">
     <tr>
         <th>Titre</th>
+        <% if (user.role !== "USER") { %>
+        <th>Auteur</th>
+        <th>Technicien</th>
+        <% } %>
         <th>Statut</th>
         <th>Priorité</th>
         <th>Commentaires</th>
@@ -35,6 +39,10 @@
     <% tickets.forEach((ticket) => { %>
     <tr>
         <td><a href="/tickets/<%= ticket.id %>"><%= ticket.titre %></a></td>
+        <% if (user.role !== "USER") { %>
+        <td><%= ticket.auteur.email %></td>
+        <td><%= ticket.technicien ? ticket.technicien.email : "non assigné" %></td>
+        <% } %>
         <td><%= ticket.status %></td>
         <td><%= ticket.priority %></td>
         <td><%= ticket._count.commentaires %></td>

@@ -1,7 +1,7 @@
 <nav>
     <a href="/">Accueil</a>
     <% if (user) { %>
-    · <a href="/tickets">Mes tickets</a>
+    · <a href="/tickets"><%= user.role === "USER" ? "Mes tickets" : "Tous les tickets" %></a>
     · <a href="/tickets/new">Nouveau ticket</a>
     · <%= user.email %> (<%= user.role %>)
     <form method="post" action="/logout" style="display:inline">
