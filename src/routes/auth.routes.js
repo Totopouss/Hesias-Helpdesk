@@ -1,51 +1,66 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
-import { prisma } from "../lib/prisma.js";
 import jwt from "jsonwebtoken";
+import { prisma } from "../lib/prisma.js";
+import { registerSchema, loginSchema } from "../schemas/auth.schema.js";
 
 const router = Router();
 
 router.get("/register", (req, res) => {
-  res.render("register");
+  res.render("register", { erreur: null });
 });
 
-
 router.post("/register", async (req, res) => {
-  const email = req.body.email;
-  const motdepasse = req.body.password;
-  const passwordhash = await bcrypt.hash(motdepasse, 10);
+  const result = registerSchema.safeParse(req.body);
 
-  await prisma.user.create({
-    data: { email: email, passwordHash: passwordhash },
-  });
+  if (!result.success) {
+    return res.status(400).render("register", { erreur: result.error.issues[0].message });
+  }
+
+  const { email, password } = result.data;
+  const passwordHash = await bcrypt.hash(password, 10);
+
+  try {
+    await prisma.user.create({
+      data: { email, passwordHash },
+    });
+  } catch (err) {
+    if (err.code === "P2002") {
+      return res.status(409).render("register", { erreur: "Cet email est déjà utilisé" });
+    }
+    throw err;
+  }
 
   res.redirect("/");
 });
 
-router.get("/login", (req,res) => {
-    res.render("login", { erreur: null });
+router.get("/login", (req, res) => {
+  res.render("login", { erreur: null });
 });
 
 router.post("/login", async (req, res) => {
-    const email = req.body.email;
-    const motdepasse = req.body.password;
-    
-    const user = await prisma.user.findUnique({where: { email: email }});
-    if (!user) {
-        return res.status(401).render("login", { erreur: "Email ou mot de passe incorrect"});
-    }
+  const result = loginSchema.safeParse(req.body);
 
-    const ok = await bcrypt.compare(motdepasse, user.passwordHash);
+  if (!result.success) {
+    return res.status(400).render("login", { erreur: result.error.issues[0].message });
+  }
 
-    if (!ok) {
-        return res.status(401).render("login", { erreur: "Email ou mot de passe incorrect"})
-    }
+  const { email, password } = result.data;
 
-    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: "1d" });
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user) {
+    return res.status(401).render("login", { erreur: "Email ou mot de passe incorrect" });
+  }
 
-    res.cookie("token", token, {httponly:true });
-    res.redirect("/");
-})
+  const ok = await bcrypt.compare(password, user.passwordHash);
+  if (!ok) {
+    return res.status(401).render("login", { erreur: "Email ou mot de passe incorrect" });
+  }
 
+  const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: "1d" });
+
+  res.cookie("token", token, { httpOnly: true, sameSite: "lax" });
+  res.redirect("/");
+});
 
 export default router;
