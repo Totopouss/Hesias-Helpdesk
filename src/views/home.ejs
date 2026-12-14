@@ -6,7 +6,14 @@
 </head>
 <body>
 <h1>Hesias Helpdesk</h1>
-<p>Bienvenue, <%= nom %></p>
+<% if (user) { %>
+<p>Connecté en tant que <%= user.email %> (<%= user.role %>)</p>
+<form method="post" action="/logout">
+    <button type="submit">Se déconnecter</button>
+</form>
+<% } else { %>
+<p><a href="/login">Connexion</a> · <a href="/register">Inscription</a></p>
+<% } %>
 <p>Tickets enregistrés : <%= nbTickets %></p>
 </body>
 </html>

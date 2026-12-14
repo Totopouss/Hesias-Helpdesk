@@ -63,4 +63,9 @@ router.post("/login", async (req, res) => {
   res.redirect("/");
 });
 
+router.post("/logout", (req, res) => {
+  res.clearCookie("token");
+  res.redirect("/login");
+});
+
 export default router;
