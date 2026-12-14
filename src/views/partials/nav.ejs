@@ -1,0 +1,15 @@
+<nav>
+    <a href="/">Accueil</a>
+    <% if (user) { %>
+    · <a href="/tickets">Mes tickets</a>
+    · <a href="/tickets/new">Nouveau ticket</a>
+    · <%= user.email %> (<%= user.role %>)
+    <form method="post" action="/logout" style="display:inline">
+        <button type="submit">Se déconnecter</button>
+    </form>
+    <% } else { %>
+    · <a href="/login">Connexion</a>
+    · <a href="/register">Inscription</a>
+    <% } %>
+</nav>
+<hr>

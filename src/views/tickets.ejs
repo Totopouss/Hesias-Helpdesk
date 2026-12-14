@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes tickets</title>
+</head>
+<body>
+<%- include("partials/nav") %>
+<h1>Mes tickets</h1>
+
+<p>
+    Filtrer :
+    <a href="/tickets">Tous</a>
+    <a href="/tickets?status=OUVERT">Ouverts</a>
+    <a href="/tickets?status=EN_COURS">En cours</a>
+    <a href="/tickets?status=RESOLU">Résolus</a>
+    <a href="/tickets?status=FERME">Fermés</a>
+</p>
+
+<% if (status) { %>
+<p>Statut affiché : <strong><%= status %></strong></p>
+<% } %>
+
+<% if (tickets.length === 0) { %>
+<p>Aucun ticket.</p>
+<% } else { %>
+<table border="1" cellpadding="6">
+    <tr>
+        <th>Titre</th>
+        <th>Statut</th>
+        <th>Priorité</th>
+        <th>Commentaires</th>
+        <th>Créé le</th>
+    </tr>
+    <% tickets.forEach((ticket) => { %>
+    <tr>
+        <td><a href="/tickets/<%= ticket.id %>"><%= ticket.titre %></a></td>
+        <td><%= ticket.status %></td>
+        <td><%= ticket.priority %></td>
+        <td><%= ticket._count.commentaires %></td>
+        <td><%= ticket.createdAt.toLocaleString("fr-FR") %></td>
+    </tr>
+    <% }) %>
+</table>
+<% } %>
+</body>
+</html>

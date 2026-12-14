@@ -5,6 +5,7 @@ import indexRoutes from "./routes/index.routes.js";
 import { notFound, errorHandler } from "./middleware/error.js";
 import { loadUser } from "./middleware/auth.js";
 import authroutes from "./routes/auth.routes.js";
+import ticketRoutes from "./routes/ticket.routes.js";
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.use(cookieParser());
 app.use(loadUser);
 app.use("/", indexRoutes);
 app.use("/", authroutes);
+app.use("/tickets", ticketRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

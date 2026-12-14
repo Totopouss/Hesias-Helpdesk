@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Nouveau ticket</title>
+</head>
+<body>
+<%- include("partials/nav") %>
+<h1>Nouveau ticket</h1>
+
+<% if (erreur) { %>
+<p style="color:red"><%= erreur %></p>
+<% } %>
+
+<form method="post" action="/tickets">
+    <p>
+        <label for="titre">Titre</label><br>
+        <input type="text" id="titre" name="titre" value="<%= valeurs.titre || '' %>" required>
+    </p>
+    <p>
+        <label for="description">Description</label><br>
+        <textarea id="description" name="description" rows="6" cols="50" required><%= valeurs.description || '' %></textarea>
+    </p>
+    <p>
+        <label for="priority">Priorité</label><br>
+        <select id="priority" name="priority">
+            <option value="BASSE" <%= valeurs.priority === 'BASSE' ? 'selected' : '' %>>Basse</option>
+            <option value="NORMALE" <%= !valeurs.priority || valeurs.priority === 'NORMALE' ? 'selected' : '' %>>Normale</option>
+            <option value="HAUTE" <%= valeurs.priority === 'HAUTE' ? 'selected' : '' %>>Haute</option>
+        </select>
+    </p>
+    <button type="submit">Ouvrir le ticket</button>
+</form>
+</body>
+</html>

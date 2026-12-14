@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title><%= ticket.titre %></title>
+</head>
+<body>
+<%- include("partials/nav") %>
+<h1><%= ticket.titre %></h1>
+
+<ul>
+    <li>Statut : <strong><%= ticket.status %></strong></li>
+    <li>Priorité : <%= ticket.priority %></li>
+    <li>Auteur : <%= ticket.auteur.email %></li>
+    <li>Technicien : <%= ticket.technicien ? ticket.technicien.email : "pas encore assigné" %></li>
+    <li>Créé le : <%= ticket.createdAt.toLocaleString("fr-FR") %></li>
+    <li>Mis à jour le : <%= ticket.updatedAt.toLocaleString("fr-FR") %></li>
+</ul>
+
+<h2>Description</h2>
+<p style="white-space: pre-wrap"><%= ticket.description %></p>
+
+<h2>Commentaires (<%= ticket.commentaires.length %>)</h2>
+<% if (ticket.commentaires.length === 0) { %>
+<p>Aucun commentaire pour le moment.</p>
+<% } else { %>
+<% ticket.commentaires.forEach((commentaire) => { %>
+<div>
+    <p>
+        <strong><%= commentaire.auteur.email %></strong>
+        le <%= commentaire.createdAt.toLocaleString("fr-FR") %>
+    </p>
+    <p style="white-space: pre-wrap"><%= commentaire.texte %></p>
+</div>
+<hr>
+<% }) %>
+<% } %>
+
+<p><a href="/tickets">Retour à mes tickets</a></p>
+</body>
+</html>

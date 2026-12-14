@@ -1,0 +1,23 @@
+import { z } from "zod";
+
+export const ticketSchema = z.object({
+  titre: z
+    .string()
+    .trim()
+    .min(3, "Le titre doit faire au moins 3 caractères")
+    .max(100, "Le titre doit faire 100 caractères maximum"),
+  description: z
+    .string()
+    .trim()
+    .min(10, "La description doit faire au moins 10 caractères")
+    .max(2000, "La description doit faire 2000 caractères maximum"),
+  priority: z.enum(["BASSE", "NORMALE", "HAUTE"], "Priorité invalide"),
+});
+
+export const statusSchema = z.enum(["OUVERT", "EN_COURS", "RESOLU", "FERME"]);
+
+export const idSchema = z.coerce.number().int().positive();
+
+export const changerStatutSchema = z.object({
+  status: statusSchema,
+});
