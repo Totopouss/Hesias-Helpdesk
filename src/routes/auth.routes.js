@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma.js";
 import { registerSchema, loginSchema } from "../schemas/auth.schema.js";
+import { loginLimiter, registerLimiter } from "../middleware/rateLimit.js";
 
 const router = Router();
 
@@ -10,7 +11,7 @@ router.get("/register", (req, res) => {
   res.render("register", { erreur: null });
 });
 
-router.post("/register", async (req, res) => {
+router.post("/register", registerLimiter, async (req, res) => {
   const result = registerSchema.safeParse(req.body);
 
   if (!result.success) {
@@ -38,7 +39,7 @@ router.get("/login", (req, res) => {
   res.render("login", { erreur: null });
 });
 
-router.post("/login", async (req, res) => {
+router.post("/login", loginLimiter, async (req, res) => {
   const result = loginSchema.safeParse(req.body);
 
   if (!result.success) {
