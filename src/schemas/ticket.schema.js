@@ -18,6 +18,14 @@ export const statusSchema = z.enum(["OUVERT", "EN_COURS", "RESOLU", "FERME"]);
 
 export const idSchema = z.coerce.number().int().positive();
 
+export const commentaireSchema = z.object({
+  texte: z
+    .string()
+    .trim()
+    .min(1, "Le commentaire ne peut pas être vide")
+    .max(1000, "Le commentaire doit faire 1000 caractères maximum"),
+});
+
 export const changerStatutSchema = z.object({
   status: statusSchema,
 });

@@ -6,6 +6,7 @@ import {
   statusSchema,
   idSchema,
   changerStatutSchema,
+  commentaireSchema,
 } from "../schemas/ticket.schema.js";
 import {
   creerTicket,
@@ -13,6 +14,7 @@ import {
   trouverTicket,
   prendreTicket,
   changerStatut,
+  ajouterCommentaire,
 } from "../services/ticket.service.js";
 
 const router = Router();
@@ -68,7 +70,26 @@ router.get("/:id", async (req, res) => {
     throw erreurHttp(404, "Ticket introuvable");
   }
 
-  res.render("ticket", { ticket });
+  res.render("ticket", { ticket, erreur: null });
+});
+
+router.post("/:id/commentaires", async (req, res) => {
+  const id = lireId(req.params.id);
+
+  const result = commentaireSchema.safeParse(req.body);
+  if (!result.success) {
+    const ticket = await trouverTicket(id, req.user);
+    if (!ticket) {
+      throw erreurHttp(404, "Ticket introuvable");
+    }
+    return res.status(400).render("ticket", {
+      ticket,
+      erreur: result.error.issues[0].message,
+    });
+  }
+
+  await ajouterCommentaire(id, req.user, result.data.texte);
+  res.redirect(`/tickets/${id}`);
 });
 
 router.post("/:id/prendre", async (req, res) => {

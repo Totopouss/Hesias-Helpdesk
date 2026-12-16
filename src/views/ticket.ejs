@@ -72,6 +72,19 @@
 <% }) %>
 <% } %>
 
-<p><a href="/tickets">Retour à mes tickets</a></p>
+<% if (ticket.status === "FERME") { %>
+<p><em>Ce ticket est fermé : il ne peut plus être commenté.</em></p>
+<% } else { %>
+<h3>Ajouter un commentaire</h3>
+<% if (erreur) { %>
+<p style="color:red"><%= erreur %></p>
+<% } %>
+<form method="post" action="/tickets/<%= ticket.id %>/commentaires">
+    <p><textarea name="texte" rows="4" cols="50" required></textarea></p>
+    <button type="submit">Commenter</button>
+</form>
+<% } %>
+
+<p><a href="/tickets">Retour aux tickets</a></p>
 </body>
 </html>

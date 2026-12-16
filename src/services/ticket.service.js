@@ -62,6 +62,22 @@ export function trouverTicket(id, user) {
   });
 }
 
+export async function ajouterCommentaire(ticketId, user, texte) {
+  const ticket = await prisma.ticket.findUnique({ where: { id: ticketId } });
+  const estAuteur = ticket !== null && ticket.auteurId === user.id;
+
+  if (!ticket || (!estTechnicien(user) && !estAuteur)) {
+    throw erreurHttp(404, "Ticket introuvable");
+  }
+  if (ticket.status === "FERME") {
+    throw erreurHttp(409, "Un ticket fermé ne se commente plus");
+  }
+
+  return prisma.comment.create({
+    data: { texte, ticketId, auteurId: user.id },
+  });
+}
+
 export async function prendreTicket(id, user) {
   if (!estTechnicien(user)) {
     throw erreurHttp(403, "Réservé aux techniciens");
