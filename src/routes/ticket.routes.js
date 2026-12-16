@@ -1,10 +1,10 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/auth.js";
 import { erreurHttp } from "../lib/httpError.js";
+import { lireId } from "../lib/lireId.js";
 import {
   ticketSchema,
   statusSchema,
-  idSchema,
   changerStatutSchema,
   commentaireSchema,
 } from "../schemas/ticket.schema.js";
@@ -20,14 +20,6 @@ import {
 const router = Router();
 
 router.use(requireAuth);
-
-function lireId(param) {
-  const result = idSchema.safeParse(param);
-  if (!result.success) {
-    throw erreurHttp(404, "Ticket introuvable");
-  }
-  return result.data;
-}
 
 router.get("/", async (req, res) => {
   let status;
