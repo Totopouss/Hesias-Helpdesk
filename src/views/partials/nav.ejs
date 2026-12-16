@@ -3,6 +3,9 @@
     <% if (user) { %>
     · <a href="/tickets"><%= user.role === "USER" ? "Mes tickets" : "Tous les tickets" %></a>
     · <a href="/tickets/new">Nouveau ticket</a>
+    <% if (user.role === "ADMIN") { %>
+    · <a href="/admin">Administration</a>
+    <% } %>
     · <%= user.email %> (<%= user.role %>)
     <form method="post" action="/logout" style="display:inline">
         <button type="submit">Se déconnecter</button>

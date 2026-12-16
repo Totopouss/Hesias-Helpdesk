@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Administration</title>
+</head>
+<body>
+<%- include("partials/nav") %>
+<h1>Administration des comptes</h1>
+
+<table border="1" cellpadding="6">
+    <tr>
+        <th>Email</th>
+        <th>Rôle</th>
+        <th>Créé le</th>
+        <th>Actions</th>
+    </tr>
+    <% utilisateurs.forEach((utilisateur) => { %>
+    <tr>
+        <td><%= utilisateur.email %></td>
+        <td><%= utilisateur.role %></td>
+        <td><%= utilisateur.createdAt.toLocaleString("fr-FR") %></td>
+        <td>
+            <% if (utilisateur.id === user.id) { %>
+            (vous)
+            <% } else { %>
+            <form method="post" action="/admin/<%= utilisateur.id %>/role" style="display:inline">
+                <select name="role">
+                    <% ["USER", "TECH", "ADMIN"].forEach((role) => { %>
+                    <option value="<%= role %>" <%= utilisateur.role === role ? "selected" : "" %>><%= role %></option>
+                    <% }) %>
+                </select>
+                <button type="submit">Changer le rôle</button>
+            </form>
+            <form method="post" action="/admin/<%= utilisateur.id %>/supprimer" style="display:inline"
+                  onsubmit="return confirm('Supprimer ce compte et ses tickets ?')">
+                <button type="submit">Supprimer</button>
+            </form>
+            <% } %>
+        </td>
+    </tr>
+    <% }) %>
+</table>
+</body>
+</html>

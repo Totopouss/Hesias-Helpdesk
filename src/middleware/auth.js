@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma.js";
+import { erreurHttp } from "../lib/httpError.js";
 
 export async function loadUser(req, res, next) {
   req.user = null;
@@ -37,4 +38,13 @@ export function requireAuth(req, res, next) {
     return res.redirect("/login");
   }
   next();
+}
+
+export function requireRole(...roles) {
+  return (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return next(erreurHttp(403, "Accès interdit"));
+    }
+    next();
+  };
 }

@@ -7,6 +7,7 @@ import { loadUser } from "./middleware/auth.js";
 import authroutes from "./routes/auth.routes.js";
 import ticketRoutes from "./routes/ticket.routes.js";
 import apiTicketRoutes from "./routes/api.tickets.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use("/", indexRoutes);
 app.use("/", authroutes);
 app.use("/tickets", ticketRoutes);
 app.use("/api/tickets", apiTicketRoutes);
+app.use("/admin", adminRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
