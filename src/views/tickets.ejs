@@ -6,7 +6,9 @@
 </head>
 <body>
 <%- include("partials/nav") %>
-<h1><%= user.role === "USER" ? "Mes tickets" : "Tous les tickets" %></h1>
+<% const estTechnicien = user.role !== "USER"; %>
+<% const poids = { HAUTE: 3, NORMALE: 2, BASSE: 1 }; %>
+<h1><%= estTechnicien ? "Tous les tickets" : "Mes tickets" %></h1>
 
 <p>
     Filtrer :
@@ -21,13 +23,12 @@
 <p>Statut affiché : <strong><%= status %></strong></p>
 <% } %>
 
-<% if (tickets.length === 0) { %>
-<p>Aucun ticket.</p>
-<% } else { %>
+<p id="aucun-ticket" <%- tickets.length > 0 ? 'style="display:none"' : "" %>>Aucun ticket.</p>
+
 <table border="1" cellpadding="6">
     <tr>
         <th>Titre</th>
-        <% if (user.role !== "USER") { %>
+        <% if (estTechnicien) { %>
         <th>Auteur</th>
         <th>Technicien</th>
         <% } %>
@@ -36,20 +37,25 @@
         <th>Commentaires</th>
         <th>Créé le</th>
     </tr>
+    <tbody id="liste-tickets" data-filtre="<%= status || "" %>" data-tri="<%= estTechnicien ? "technicien" : "" %>">
     <% tickets.forEach((ticket) => { %>
-    <tr>
+    <tr data-id="<%= ticket.id %>"
+        data-assigne="<%= ticket.technicienId === null ? 0 : 1 %>"
+        data-poids="<%= poids[ticket.priority] %>"
+        data-date="<%= ticket.createdAt.getTime() %>">
         <td><a href="/tickets/<%= ticket.id %>"><%= ticket.titre %></a></td>
-        <% if (user.role !== "USER") { %>
+        <% if (estTechnicien) { %>
         <td><%= ticket.auteur.email %></td>
-        <td><%= ticket.technicien ? ticket.technicien.email : "non assigné" %></td>
+        <td class="col-technicien"><%= ticket.technicien ? ticket.technicien.email : "non assigné" %></td>
         <% } %>
-        <td><%= ticket.status %></td>
+        <td class="col-statut"><%= ticket.status %></td>
         <td><%= ticket.priority %></td>
-        <td><%= ticket._count.commentaires %></td>
+        <td class="col-commentaires"><%= ticket._count.commentaires %></td>
         <td><%= ticket.createdAt.toLocaleString("fr-FR") %></td>
     </tr>
     <% }) %>
+    </tbody>
 </table>
-<% } %>
+<%- include("partials/scripts") %>
 </body>
 </html>

@@ -6,13 +6,13 @@
 </head>
 <body>
 <%- include("partials/nav") %>
-<h1><%= ticket.titre %></h1>
+<h1 data-ticket-id="<%= ticket.id %>"><%= ticket.titre %></h1>
 
 <ul>
-    <li>Statut : <strong><%= ticket.status %></strong></li>
+    <li>Statut : <strong id="ticket-statut"><%= ticket.status %></strong></li>
     <li>Priorité : <%= ticket.priority %></li>
     <li>Auteur : <%= ticket.auteur.email %></li>
-    <li>Technicien : <%= ticket.technicien ? ticket.technicien.email : "pas encore assigné" %></li>
+    <li>Technicien : <span id="ticket-technicien"><%= ticket.technicien ? ticket.technicien.email : "pas encore assigné" %></span></li>
     <li>Créé le : <%= ticket.createdAt.toLocaleString("fr-FR") %></li>
     <li>Mis à jour le : <%= ticket.updatedAt.toLocaleString("fr-FR") %></li>
 </ul>
@@ -56,21 +56,20 @@
 <h2>Description</h2>
 <p style="white-space: pre-wrap"><%= ticket.description %></p>
 
-<h2>Commentaires (<%= ticket.commentaires.length %>)</h2>
-<% if (ticket.commentaires.length === 0) { %>
-<p>Aucun commentaire pour le moment.</p>
-<% } else { %>
+<h2>Commentaires (<span id="nb-commentaires"><%= ticket.commentaires.length %></span>)</h2>
+<p id="aucun-commentaire" <%- ticket.commentaires.length > 0 ? 'style="display:none"' : "" %>>Aucun commentaire pour le moment.</p>
+<div id="commentaires">
 <% ticket.commentaires.forEach((commentaire) => { %>
-<div>
+<div data-id="<%= commentaire.id %>">
     <p>
         <strong><%= commentaire.auteur.email %></strong>
         le <%= commentaire.createdAt.toLocaleString("fr-FR") %>
     </p>
     <p style="white-space: pre-wrap"><%= commentaire.texte %></p>
+    <hr>
 </div>
-<hr>
 <% }) %>
-<% } %>
+</div>
 
 <% if (ticket.status === "FERME") { %>
 <p><em>Ce ticket est fermé : il ne peut plus être commenté.</em></p>
@@ -86,5 +85,6 @@
 <% } %>
 
 <p><a href="/tickets">Retour aux tickets</a></p>
+<%- include("partials/scripts") %>
 </body>
 </html>

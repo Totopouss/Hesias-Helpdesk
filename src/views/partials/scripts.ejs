@@ -1,0 +1,5 @@
+<% if (user) { %>
+<div id="notifications" data-user-id="<%= user.id %>" style="position:fixed;top:10px;right:10px;max-width:320px"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/temps-reel.js"></script>
+<% } %>
