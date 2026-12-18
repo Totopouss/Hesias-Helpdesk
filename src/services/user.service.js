@@ -1,5 +1,6 @@
 import { prisma } from "../lib/prisma.js";
 import { erreurHttp } from "../lib/httpError.js";
+import { deconnecterUtilisateur } from "../lib/notifier.js";
 
 export function listerUtilisateurs() {
   return prisma.user.findMany({
@@ -23,11 +24,14 @@ async function trouverCible(id, admin) {
 export async function changerRole(id, admin, role) {
   await trouverCible(id, admin);
 
-  return prisma.user.update({
+  const utilisateur = await prisma.user.update({
     where: { id },
     data: { role },
     select: { id: true, email: true, role: true },
   });
+
+  deconnecterUtilisateur(id);
+  return utilisateur;
 }
 
 export async function supprimerUtilisateur(id, admin) {
@@ -40,4 +44,6 @@ export async function supprimerUtilisateur(id, admin) {
     }),
     prisma.user.delete({ where: { id } }),
   ]);
+
+  deconnecterUtilisateur(id);
 }

@@ -1,6 +1,11 @@
 import "dotenv/config";
+import http from "node:http";
 import app from "./app.js";
+import { initialiserSocket } from "./socket.js";
 
-app.listen(process.env.PORT, () => {
+const serveur = http.createServer(app);
+initialiserSocket(serveur);
+
+serveur.listen(process.env.PORT, () => {
     console.log("Serveur lancé sur le port " + process.env.PORT);
 });

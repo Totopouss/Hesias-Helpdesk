@@ -1,5 +1,6 @@
 import { prisma } from "../lib/prisma.js";
 import { erreurHttp } from "../lib/httpError.js";
+import { ticketCree, ticketMisAJour, commentaireAjoute } from "../lib/notifier.js";
 
 const POIDS_PRIORITE = { HAUTE: 3, NORMALE: 2, BASSE: 1 };
 
@@ -8,14 +9,20 @@ const TRANSITIONS_TECHNICIEN = {
   RESOLU: ["FERME"],
 };
 
+const AVEC_TECHNICIEN = { technicien: { select: { email: true } } };
+
 function estTechnicien(user) {
   return user.role === "TECH" || user.role === "ADMIN";
 }
 
-export function creerTicket(auteurId, donnees) {
-  return prisma.ticket.create({
+export async function creerTicket(auteurId, donnees) {
+  const ticket = await prisma.ticket.create({
     data: { ...donnees, auteurId },
+    include: { auteur: { select: { email: true } } },
   });
+
+  ticketCree(ticket);
+  return ticket;
 }
 
 export async function listerTickets(user, status) {
@@ -73,9 +80,13 @@ export async function ajouterCommentaire(ticketId, user, texte) {
     throw erreurHttp(409, "Un ticket fermé ne se commente plus");
   }
 
-  return prisma.comment.create({
+  const commentaire = await prisma.comment.create({
     data: { texte, ticketId, auteurId: user.id },
+    include: { auteur: { select: { email: true } } },
   });
+
+  commentaireAjoute(commentaire, ticket);
+  return commentaire;
 }
 
 export async function prendreTicket(id, user) {
@@ -100,10 +111,14 @@ export async function prendreTicket(id, user) {
     throw erreurHttp(403, "Ce ticket est déjà pris en charge par un autre technicien");
   }
 
-  return prisma.ticket.update({
+  const misAJour = await prisma.ticket.update({
     where: { id },
     data: { technicienId: user.id, status: "EN_COURS" },
+    include: AVEC_TECHNICIEN,
   });
+
+  ticketMisAJour(misAJour, user.id);
+  return misAJour;
 }
 
 export async function changerStatut(id, user, nouveauStatut) {
@@ -121,10 +136,13 @@ export async function changerStatut(id, user, nouveauStatut) {
     if (!estAuteur) {
       throw erreurHttp(403, "Seul l'auteur peut rouvrir un ticket");
     }
-    return prisma.ticket.update({
+    const rouvert = await prisma.ticket.update({
       where: { id },
       data: { status: "OUVERT", technicienId: null },
+      include: AVEC_TECHNICIEN,
     });
+    ticketMisAJour(rouvert, user.id);
+    return rouvert;
   }
 
   if (!estTechnicien(user)) {
@@ -140,8 +158,12 @@ export async function changerStatut(id, user, nouveauStatut) {
     throw erreurHttp(403, "Ce ticket est pris en charge par un autre technicien");
   }
 
-  return prisma.ticket.update({
+  const misAJour = await prisma.ticket.update({
     where: { id },
     data: { status: nouveauStatut },
+    include: AVEC_TECHNICIEN,
   });
+
+  ticketMisAJour(misAJour, user.id);
+  return misAJour;
 }

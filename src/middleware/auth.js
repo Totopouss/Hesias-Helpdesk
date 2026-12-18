@@ -2,27 +2,26 @@ import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma.js";
 import { erreurHttp } from "../lib/httpError.js";
 
-export async function loadUser(req, res, next) {
-  req.user = null;
-  res.locals.user = null;
-
-  const token = req.cookies.token;
+export async function trouverUtilisateurParToken(token) {
   if (!token) {
-    return next();
+    return null;
   }
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await prisma.user.findUnique({
+    return await prisma.user.findUnique({
       where: { id: payload.id },
       select: { id: true, email: true, role: true },
     });
-    req.user = user;
-    res.locals.user = user;
   } catch {
-    req.user = null;
+    return null;
   }
+}
 
+export async function loadUser(req, res, next) {
+  const user = await trouverUtilisateurParToken(req.cookies.token);
+  req.user = user;
+  res.locals.user = user;
   next();
 }
 
